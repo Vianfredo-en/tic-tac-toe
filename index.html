@@ -1,0 +1,360 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f4ef">
+  <link rel="icon" href="data:,">
+  <title>Tic Tac Toe — Play a round</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --paper: #f5f4ef;
+      --ink: #20231f;
+      --muted: #777a72;
+      --line: #dedfd7;
+      --green: #2f684f;
+      --green-soft: #e7eee8;
+      --orange: #e68e5a;
+      --white: #fffefa;
+      font-family: "Avenir Next", Avenir, "Segoe UI", sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      min-height: 100vh;
+      margin: 0;
+      padding: 28px 20px;
+      display: grid;
+      place-items: center;
+      background:
+        radial-gradient(ellipse at 12% 12%, #ebece3 0, transparent 34%),
+        radial-gradient(ellipse at 89% 84%, #e8eee8 0, transparent 33%),
+        var(--paper);
+      color: var(--ink);
+    }
+
+    button { font: inherit; }
+
+    .game {
+      width: min(100%, 440px);
+      padding: 34px;
+      border: 1px solid #e8e7df;
+      border-radius: 28px;
+      background: rgba(255, 254, 250, .88);
+      box-shadow: 0 24px 70px rgba(40, 48, 39, .09);
+    }
+
+    header { text-align: center; }
+
+    .eyebrow {
+      margin: 0 0 9px;
+      color: var(--green);
+      font-size: .73rem;
+      font-weight: 800;
+      letter-spacing: .18em;
+      text-transform: uppercase;
+    }
+
+    h1 {
+      margin: 0;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: clamp(2.35rem, 11vw, 3.15rem);
+      font-weight: 500;
+      letter-spacing: -.055em;
+      line-height: 1;
+    }
+
+    .subtitle {
+      margin: 12px 0 27px;
+      color: var(--muted);
+      font-size: .94rem;
+    }
+
+    .scoreboard {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 9px;
+      margin-bottom: 20px;
+    }
+
+    .score {
+      padding: 11px 8px 10px;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      text-align: center;
+      transition: background .2s, border-color .2s;
+    }
+
+    .score.active {
+      border-color: #b7cabb;
+      background: var(--green-soft);
+    }
+
+    .score-label {
+      display: block;
+      color: var(--muted);
+      font-size: .71rem;
+      font-weight: 700;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+    }
+
+    .score-value {
+      display: block;
+      margin-top: 2px;
+      font-size: 1.4rem;
+      font-weight: 750;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .status {
+      min-height: 25px;
+      margin: 0 0 13px;
+      color: var(--green);
+      font-size: .95rem;
+      font-weight: 700;
+      text-align: center;
+    }
+
+    .board {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      aspect-ratio: 1;
+    }
+
+    .cell {
+      display: grid;
+      place-items: center;
+      min-width: 0;
+      padding: 0;
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      background: var(--white);
+      color: var(--green);
+      cursor: pointer;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: clamp(3.2rem, 18vw, 5.3rem);
+      line-height: 1;
+      transition: transform .15s, background .15s, border-color .15s, box-shadow .15s;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .cell:not(:disabled):hover {
+      transform: translateY(-2px);
+      border-color: #bacabd;
+      background: #f8faf6;
+      box-shadow: 0 5px 14px rgba(42, 75, 52, .08);
+    }
+
+    .cell:focus-visible, .action:focus-visible {
+      outline: 3px solid #81a68a;
+      outline-offset: 3px;
+    }
+
+    .cell.mark-o { color: var(--orange); }
+    .cell:disabled { cursor: default; }
+    .cell.winner { background: var(--green-soft); border-color: #b7cabb; }
+
+    .actions {
+      display: flex;
+      justify-content: center;
+      margin-top: 21px;
+    }
+
+    .action {
+      padding: 10px 17px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: transparent;
+      color: var(--ink);
+      cursor: pointer;
+      font-size: .86rem;
+      font-weight: 700;
+      transition: background .15s, border-color .15s;
+    }
+
+    .action:hover { border-color: #b7cabb; background: var(--green-soft); }
+
+    .hint {
+      margin: 17px 0 0;
+      color: #92948c;
+      font-size: .76rem;
+      text-align: center;
+    }
+
+    @media (max-width: 420px) {
+      body { padding: 16px 12px; }
+      .game { padding: 26px 20px; border-radius: 24px; }
+      .board { gap: 8px; }
+      .cell { border-radius: 15px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <main class="game">
+    <header>
+      <p class="eyebrow">A little friendly rivalry</p>
+      <h1>Tic Tac Toe</h1>
+      <p class="subtitle">Take turns. Get three in a row.</p>
+    </header>
+
+    <section class="scoreboard" aria-label="Score">
+      <div class="score active" id="score-x-card">
+        <span class="score-label">Player X</span>
+        <span class="score-value" id="score-x">0</span>
+      </div>
+      <div class="score" id="score-draw-card">
+        <span class="score-label">Draws</span>
+        <span class="score-value" id="score-draw">0</span>
+      </div>
+      <div class="score" id="score-o-card">
+        <span class="score-label">Player O</span>
+        <span class="score-value" id="score-o">0</span>
+      </div>
+    </section>
+
+    <p class="status" id="status" aria-live="polite">X's turn</p>
+    <div class="board" id="board" role="group" aria-label="Tic Tac Toe board">
+      <button class="cell" type="button" aria-label="Row 1, column 1"></button>
+      <button class="cell" type="button" aria-label="Row 1, column 2"></button>
+      <button class="cell" type="button" aria-label="Row 1, column 3"></button>
+      <button class="cell" type="button" aria-label="Row 2, column 1"></button>
+      <button class="cell" type="button" aria-label="Row 2, column 2"></button>
+      <button class="cell" type="button" aria-label="Row 2, column 3"></button>
+      <button class="cell" type="button" aria-label="Row 3, column 1"></button>
+      <button class="cell" type="button" aria-label="Row 3, column 2"></button>
+      <button class="cell" type="button" aria-label="Row 3, column 3"></button>
+    </div>
+
+    <div class="actions">
+      <button class="action" id="new-round" type="button">New round</button>
+    </div>
+    <p class="hint">Two players · Same screen · Best of your own making</p>
+  </main>
+
+  <script>
+    const cells = [...document.querySelectorAll(".cell")];
+    const status = document.getElementById("status");
+    const scores = { X: 0, O: 0, draw: 0 };
+    const lines = [
+      [0, 1, 2], [3, 4, 5], [6, 7, 8],
+      [0, 3, 6], [1, 4, 7], [2, 5, 8],
+      [0, 4, 8], [2, 4, 6]
+    ];
+    const game = {
+      players: {
+        player1: { id: "P1", name: "Player X", symbol: "X" },
+        player2: { id: "P2", name: "Player O", symbol: "O" }
+      },
+      board: [
+        ["X", "O", ""],
+        ["", "X", ""],
+        ["O", "", ""]
+      ],
+      currentPlayer: "P1",
+      moves: [
+        { player: "P1", symbol: "X", position: [0, 0] },
+        { player: "P2", symbol: "O", position: [0, 1] },
+        { player: "P1", symbol: "X", position: [1, 1] },
+        { player: "P2", symbol: "O", position: [2, 0] }
+      ],
+      winner: null,
+      status: "in_progress"
+    };
+
+    function currentPlayer() {
+      return Object.values(game.players).find(player => player.id === game.currentPlayer);
+    }
+
+    function setActiveScore(player) {
+      document.getElementById("score-x-card").classList.toggle("active", player === "X");
+      document.getElementById("score-o-card").classList.toggle("active", player === "O");
+      document.getElementById("score-draw-card").classList.toggle("active", false);
+    }
+
+    function finishRound(winningLine) {
+      const winner = game.winner && currentPlayer();
+      if (winner) {
+        scores[winner.symbol] += 1;
+        status.textContent = `${winner.symbol} wins this round!`;
+        winningLine.forEach(index => cells[index].classList.add("winner"));
+        document.getElementById(`score-${winner.symbol.toLowerCase()}`).textContent = scores[winner.symbol];
+      } else {
+        scores.draw += 1;
+        game.status = "draw";
+        status.textContent = "It's a draw!";
+        document.getElementById("score-draw").textContent = scores.draw;
+        document.getElementById("score-draw-card").classList.add("active");
+      }
+      cells.forEach(cell => { cell.disabled = true; });
+    }
+
+    function play(index) {
+      const row = Math.floor(index / 3);
+      const column = index % 3;
+      if (game.status !== "in_progress" || game.board[row][column]) return;
+
+      const player = currentPlayer();
+      game.board[row][column] = player.symbol;
+      game.moves.push({ player: player.id, symbol: player.symbol, position: [row, column] });
+      const cell = cells[index];
+      cell.textContent = player.symbol;
+      cell.setAttribute("aria-label", `${cell.getAttribute("aria-label")}, ${player.symbol}`);
+      cell.classList.toggle("mark-o", player.symbol === "O");
+      cell.disabled = true;
+
+      const flatBoard = game.board.flat();
+      const winningLine = lines.find(([a, b, c]) =>
+        flatBoard[a] && flatBoard[a] === flatBoard[b] && flatBoard[a] === flatBoard[c]
+      );
+      if (winningLine) {
+        game.winner = player.id;
+        game.status = "won";
+        finishRound(winningLine);
+      } else if (flatBoard.every(Boolean)) {
+        finishRound([]);
+      } else {
+        game.currentPlayer = player.id === "P1" ? "P2" : "P1";
+        const nextPlayer = currentPlayer();
+        status.textContent = `${nextPlayer.symbol}'s turn`;
+        setActiveScore(nextPlayer.symbol);
+      }
+    }
+
+    function newRound() {
+      game.board = Array.from({ length: 3 }, () => Array(3).fill(""));
+      game.currentPlayer = "P1";
+      game.moves = [];
+      game.winner = null;
+      game.status = "in_progress";
+      status.textContent = "X's turn";
+      setActiveScore("X");
+      cells.forEach((cell, index) => {
+        cell.textContent = "";
+        cell.disabled = false;
+        cell.classList.remove("mark-o", "winner");
+        cell.setAttribute("aria-label", `Row ${Math.floor(index / 3) + 1}, column ${index % 3 + 1}`);
+      });
+      cells[0].focus();
+    }
+
+    game.board.flat().forEach((symbol, index) => {
+      if (!symbol) return;
+      cells[index].textContent = symbol;
+      cells[index].disabled = true;
+      cells[index].classList.toggle("mark-o", symbol === "O");
+      cells[index].setAttribute("aria-label", `${cells[index].getAttribute("aria-label")}, ${symbol}`);
+    });
+    setActiveScore(currentPlayer().symbol);
+    cells.forEach((cell, index) => cell.addEventListener("click", () => play(index)));
+    document.getElementById("new-round").addEventListener("click", newRound);
+  </script>
+</body>
+</html>
